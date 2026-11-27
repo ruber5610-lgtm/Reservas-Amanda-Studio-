@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7cbd9">
+<title>Amanda Studio | Gestión de citas</title>
+<style>
+:root{
+ --pink:#f6c6d5;--pink2:#fbe5ec;--pink3:#fff3f7;--white:#fff;
+ --gold:#c49a45;--gold2:#e4c77f;--ink:#59434b;--muted:#927d84;
+ --line:#f0dce3;--danger:#c85d70;--green:#568b70;
+ --shadow:0 12px 35px rgba(130,77,96,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fff8fa,#f8e0e8);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#fff,#f2c2d2);display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:27px;box-shadow:var(--shadow);border:1px solid #fff}
+h1{font-family:Georgia,serif;font-weight:500;font-size:27px;margin:0;letter-spacing:.3px}
+.sub{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:1.6px;text-transform:uppercase}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:650;transition:.2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:var(--gold);color:white;box-shadow:0 5px 14px #c49a4533}
+.soft{background:white;color:var(--ink);border:1px solid var(--line)}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:20px}
+.card{background:rgba(255,255,255,.91);border:1px solid #fff;border-radius:21px;box-shadow:var(--shadow);padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:15px;border-radius:16px;background:var(--pink3);border:1px solid var(--line)}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.stat strong{font-size:25px;font-weight:700}
+.stat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.section-head h2,.side-title{font-family:Georgia,serif;font-weight:500;font-size:21px;margin:0}
+.month-nav{display:flex;align-items:center;gap:12px}
+.month-nav strong{min-width:140px;text-align:center;text-transform:capitalize}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:white;color:var(--gold);font-size:18px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.weekday{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:7px 0}
+.day{min-height:88px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px;position:relative;text-align:left;color:var(--ink)}
+.day:hover{border-color:var(--gold2);background:#fffafc}
+.day.other{opacity:.38;background:#faf7f8}
+.day.today{border:1.5px solid var(--gold);background:#fffaf0}
+.day.selected{box-shadow:inset 0 0 0 2px #e5c77f;background:#fff8eb}
+.day-num{font-size:13px;font-weight:700}
+.day-count{position:absolute;right:7px;top:7px;background:var(--pink2);color:#9b6478;border-radius:20px;font-size:10px;padding:3px 6px}
+.day-dots{display:flex;gap:3px;margin-top:11px;flex-wrap:wrap}
+.day-dots i{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.day-dots i:nth-child(2){background:#d98ba5}.day-dots i:nth-child(3){background:#b99bd0}
+.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:14px}
+.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px}
+.side{display:flex;flex-direction:column;gap:18px}
+.alert-box{background:linear-gradient(135deg,#fff9ec,#fff);border:1px solid #f0dfbd}
+.alert-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.alert-count{background:#f7e9c9;color:#9b742d;border-radius:30px;padding:4px 9px;font-size:12px;font-weight:700}
+.appointment-list{display:flex;flex-direction:column;gap:9px}
+.appt{border:1px solid var(--line);background:white;border-radius:14px;padding:12px;display:flex;gap:11px;align-items:flex-start}
+.appt-time{min-width:58px;text-align:center;border-radius:10px;background:var(--pink3);padding:8px 5px;color:#9a6478;font-weight:700;font-size:12px}
+.appt-info{min-width:0;flex:1}
+.appt-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.appt-info small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.appt-actions{display:flex;gap:5px}
+.mini{border:0;background:#fff5f8;color:#a36b7e;border-radius:8px;padding:6px 8px;font-size:12px}
+.mini.delete{color:var(--danger);background:#fff1f2}
+.empty{color:#a18d94;text-align:center;padding:25px 10px;font-size:13px}
+.day-list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.day-list-head h3{font-size:14px;margin:0}
+.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:var(--pink2);color:#986477}
+.modal-backdrop{position:fixed;inset:0;background:#3c273080;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:22px;padding:23px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 25px 80px #40222d40}
+.modal h2{font-family:Georgia,serif;font-weight:500;margin:0 0 17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:650;color:#866b75}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fffdfd;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #e4c77f25}
+textarea{resize:vertical;min-height:75px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.notice{font-size:11px;line-height:1.5;color:var(--muted);margin-top:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#59434b;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:20;font-size:13px;max-width:90%;text-align:center}
+.toast.show{display:block}
+.search{max-width:220px}
+.status{font-size:10px;padding:4px 7px;border-radius:20px;background:#edf6ef;color:#568b70;margin-top:6px;display:inline-block}
+.status.cancelled{background:#f5eeee;color:#a78b91}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.app{padding:13px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:21px}.card{padding:14px}.side{display:flex}.day{min-height:67px;padding:6px}.day-count{position:static;display:inline-block;margin-top:5px}.day-dots{margin-top:5px}.weekday{font-size:9px}.header-actions .btn{padding:9px 11px}.brand h1{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.section-head{align-items:flex-start;flex-wrap:wrap}}
+
+.stat strong{font-size:clamp(17px,2vw,25px)}
+.client-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.avatar{width:38px;height:38px;border-radius:13px;background:var(--pink2);color:#9b6478;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.client-meta{flex:1;min-width:0}.client-meta strong{display:block;font-size:13px}.client-meta small{color:var(--muted);font-size:11px;display:block;margin-top:3px}
+.money{font-weight:750;color:var(--green);font-size:12px}.debt{color:var(--danger)}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}.header-actions{justify-content:flex-end}.header-actions .btn{font-size:11px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">A</div><div><h1>Amanda Studio</h1><div class="sub">Agenda & gestión de citas</div></div></div>
+ <div class="header-actions">
+  <button class="btn soft" id="notifyBtn">Activar alertas</button>
+  <button class="btn soft" id="pdfBtn">Exportar PDF</button>
+  <button class="btn primary" id="newBtn">＋ Nueva cita</button>
+ </div>
+</header>
+<div class="stats">
+ <div class="stat"><small><span class="dot"></span>Citas de hoy</small><strong id="todayStat">0</strong></div>
+ <div class="stat"><small><span class="dot" style="background:#d98ba5"></span>Próximas 48 horas</small><strong id="soonStat">0</strong></div>
+ <div class="stat"><small><span class="dot" style="background:#b99bd0"></span>Total de citas activas</small><strong id="totalStat">0</strong></div>
+ <div class="stat"><small><span class="dot" style="background:#568b70"></span>Ingresos registrados</small><strong id="incomeStat">0</strong></div>
+ <div class="stat"><small><span class="dot" style="background:#c85d70"></span>Por cobrar</small><strong id="debtStat">0</strong></div>
+</div>
+<div class="layout">
+ <main class="card">
+  <div class="section-head">
+   <h2>Calendario</h2>
+   <div class="month-nav"><button class="icon-btn" id="prevMonth">‹</button><strong id="monthLabel"></strong><button class="icon-btn" id="nextMonth">›</button></div>
+  </div>
+  <div class="calendar" id="calendar"></div>
+  <div class="legend"><span>Cita programada</span><span style="color:#d98ba5">Día seleccionado</span><span style="color:#b99bd0">Hoy</span></div>
+ </main>
+ <aside class="side">
+  <section class="card alert-box">
+   <div class="alert-top"><h2 class="side-title">Avisos de 48 h</h2><span class="alert-count" id="alertCount">0 avisos</span></div>
+   <div id="alerts" class="appointment-list"></div>
+   <p class="notice">Las alertas aparecen dentro del programa cuando una cita está a menos de 48 horas. Para recibir notificaciones del dispositivo, activa los permisos y mantén el programa abierto.</p>
+  </section>
+  <section class="card">
+   <div class="day-list-head"><h3 id="selectedTitle">Citas del día</h3><span class="pill" id="selectedCount">0 citas</span></div>
+   <div id="selectedAppointments" class="appointment-list"></div>
+  </section>
+ </aside>
+</div>
+<section class="card" style="margin-top:20px">
+ <div class="section-head"><h2>Directorio de clientes</h2><span class="pill" id="clientCount">0 clientes</span></div>
+ <input class="search" id="clientSearch" placeholder="Buscar cliente o teléfono…" style="max-width:100%;margin-bottom:13px">
+ <div id="clientDirectory" class="appointment-list"></div>
+</section>
+<section class="card" style="margin-top:20px">
+ <div class="section-head"><h2>Buscar citas</h2><input class="search" id="search" placeholder="Cliente, servicio o teléfono…"></div>
+ <div id="searchResults" class="appointment-list"></div>
+</section>
+<p class="notice">Amanda Studio · Los datos se guardan en este dispositivo y navegador. Exporta una copia de seguridad periódicamente para evitar perderlos si borras los datos del navegador.</p>
+</div>
+
+<div class="modal-backdrop" id="modal">
+ <div class="modal">
+  <h2 id="modalTitle">Nueva cita</h2>
+  <form id="apptForm">
+   <input type="hidden" id="editId">
+   <div class="form-grid">
+    <div class="field"><label for="client">Nombre del cliente *</label><input id="client" required maxlength="80" placeholder="Nombre y apellidos"></div>
+    <div class="field"><label for="phone">Teléfono</label><input id="phone" maxlength="30" placeholder="Teléfono de contacto"></div>
+    <div class="field"><label for="service">Servicio *</label><input id="service" required maxlength="80" placeholder="Ej. Manicura"></div>
+    <div class="field"><label for="date">Fecha *</label><input id="date" type="date" required></div>
+    <div class="field"><label for="time">Hora *</label><input id="time" type="time" required></div>
+    <div class="field"><label for="price">Precio del servicio</label><input id="price" type="number" min="0" step="0.01" value="0" placeholder="0.00"></div>
+    <div class="field"><label for="paid">Importe pagado</label><input id="paid" type="number" min="0" step="0.01" value="0" placeholder="0.00"></div>
+    <div class="field"><label for="duration">Duración</label><select id="duration"><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60" selected>1 hora</option><option value="90">1 hora y 30 min</option><option value="120">2 horas</option><option value="180">3 horas</option></select></div>
+    <div class="field full"><label for="notes">Notas</label><textarea id="notes" maxlength="500" placeholder="Detalles importantes de la cita…"></textarea></div>
+   </div>
+   <div class="modal-actions"><button type="button" class="btn soft" id="cancelModal">Cancelar</button><button class="btn primary" type="submit">Guardar cita</button></div>
+  </form>
+ </div>
+</div>
+<div class="modal-backdrop" id="clientModal"><div class="modal"><h2 id="clientModalTitle">Ficha del cliente</h2><div id="clientDetails"></div><div class="modal-actions"><button class="btn soft" id="closeClientModal">Cerrar</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='amandaStudioAppointments_v1';
+let appointments=load(), viewDate=new Date(), selectedDate=toISO(new Date()), notified=new Set();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(appointments))}
+function toISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function dateTime(a){return new Date(`${a.date}T${a.time}:00`)}
+function active(){return appointments.filter(a=>a.status!=='cancelled')}
+function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}
+function fmtTime(t){return t}
+function money(n){return new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n||0))}
+function escapeAttr(s){return escapeHTML(s).replace(/`/g,'&#96;')}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3000)}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const now=new Date(), today=toISO(now), list=active();
+ $('todayStat').textContent=list.filter(a=>a.date===today).length;
+ $('soonStat').textContent=list.filter(a=>dateTime(a)>now&&dateTime(a)-now<=48*3600000).length;
+ $('totalStat').textContent=list.length;
+ $('incomeStat').textContent=money(list.reduce((n,a)=>n+Number(a.paid||0),0));
+ $('debtStat').textContent=money(list.reduce((n,a)=>n+Math.max(0,Number(a.price||0)-Number(a.paid||0)),0));
+ renderCalendar();renderAlerts();renderSelected();renderSearch();renderClients();
+}
+function renderCalendar(){
+ const y=viewDate.getFullYear(),m=viewDate.getMonth();
+ $('monthLabel').textContent=new Date(y,m,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+ const first=new Date(y,m,1), offset=(first.getDay()+6)%7, start=new Date(y,m,1-offset);
+ let html=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div class="weekday">${x}</div>`).join('');
+ for(let i=0;i<42;i++){
+  const d=new Date(start);d.setDate(start.getDate()+i);const iso=toISO(d);
+  const dayApps=active().filter(a=>a.date===iso).sort((a,b)=>a.time.localeCompare(b.time));
+  const cls=['day',d.getMonth()!==m?'other':'',iso===toISO(new Date())?'today':'',iso===selectedDate?'selected':''].join(' ');
+  html+=`<button class="${cls}" data-date="${iso}"><span class="day-num">${d.getDate()}</span>${dayApps.length?`<span class="day-count">${dayApps.length}</span>`:''}<span class="day-dots">${dayApps.slice(0,4).map(()=>'<i></i>').join('')}</span></button>`;
+ }
+ $('calendar').innerHTML=html;
+ $('calendar').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;viewDate=new Date(selectedDate+'T12:00:00');render()}));
+}
+function apptCard(a){
+ return `<div class="appt"><div class="appt-time">${escapeHTML(a.time)}</div><div class="appt-info"><strong>${escapeHTML(a.client)}</strong><small>${escapeHTML(a.service)}${a.phone?' · '+escapeHTML(a.phone):''}</small><small>${fmtDate(a.date)} · ${a.duration||60} min · Precio: ${money(a.price)} · Pagado: ${money(a.paid)} · Pendiente: ${money(Math.max(0,Number(a.price||0)-Number(a.paid||0)))}</small>${a.status==='cancelled'?'<span class="status cancelled">Cancelada</span>':''}</div><div class="appt-actions"><button class="mini" data-edit="${a.id}" title="Editar">Editar</button><button class="mini delete" data-delete="${a.id}" title="Eliminar">×</button></div></div>`;
+}
+function bindCards(root){
+ root.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editAppointment(b.dataset.edit)));
+ root.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteAppointment(b.dataset.delete)));
+}
+function renderAlerts(){
+ const now=new Date(), soon=active().filter(a=>dateTime(a)>now&&dateTime(a)-now<=48*3600000).sort((a,b)=>dateTime(a)-dateTime(b));
+ $('alertCount').textContent=soon.length+(soon.length===1?' aviso':' avisos');
+ $('alerts').innerHTML=soon.length?soon.map(apptCard).join(''):'<div class="empty">No hay citas dentro de las próximas 48 horas.</div>';
+ bindCards($('alerts'));
+ soon.forEach(a=>{
+  const key=a.id+'-'+a.date+'-'+a.time;
+  if(!notified.has(key)){notified.add(key);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Amanda Studio · Próxima cita',{body:`${a.client} · ${a.service} · ${fmtDate(a.date)} a las ${a.time}`})}catch(e){}}}
+ });
+}
+function renderSelected(){
+ const list=active().filter(a=>a.date===selectedDate).sort((a,b)=>a.time.localeCompare(b.time));
+ $('selectedTitle').textContent=selectedDate===toISO(new Date())?'Citas de hoy':fmtDate(selectedDate);
+ $('selectedCount').textContent=list.length+(list.length===1?' cita':' citas');
+ $('selectedAppointments').innerHTML=list.length?list.map(apptCard).join(''):'<div class="empty">No hay citas para este día.<br>Selecciona “Nueva cita” para agregar una.</div>';
+ bindCards($('selectedAppointments'));
+}
+function renderSearch(){
+ const q=$('search').value.trim().toLowerCase();
+ const list=active().filter(a=>!q||[a.client,a.service,a.phone,a.notes].join(' ').toLowerCase().includes(q)).sort((a,b)=>dateTime(a)-dateTime(b));
+ $('searchResults').innerHTML=list.length?list.map(apptCard).join(''):'<div class="empty">No se encontraron citas.</div>';
+ bindCards($('searchResults'));
+}
+function openModal(a=null){
+ $('apptForm').reset();$('editId').value=a?.id||'';
+ $('modalTitle').textContent=a?'Editar cita':'Nueva cita';
+ if(a){$('client').value=a.client;$('phone').value=a.phone||'';$('service').value=a.service;$('date').value=a.date;$('time').value=a.time;$('duration').value=String(a.duration||60);$('price').value=Number(a.price||0);$('paid').value=Number(a.paid||0);$('notes').value=a.notes||''}
+ else{$('date').value=selectedDate;$('time').value='09:00';$('price').value='0';$('paid').value='0'}
+ $('modal').classList.add('show');
+}
+function editAppointment(id){const a=appointments.find(x=>x.id===id);if(a)openModal(a)}
+function deleteAppointment(id){
+ const a=appointments.find(x=>x.id===id);if(!a)return;
+ if(confirm(`¿Eliminar la cita de ${a.client}?`)){appointments=appointments.filter(x=>x.id!==id);save();render();toast('Cita eliminada.')}
+}
+$('newBtn').addEventListener('click',()=>openModal());
+$('cancelModal').addEventListener('click',()=>$('modal').classList.remove('show'));
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('show')});
+$('apptForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=$('editId').value||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()));
+ const a={id,client:$('client').value.trim(),phone:$('phone').value.trim(),service:$('service').value.trim(),date:$('date').value,time:$('time').value,duration:Number($('duration').value),price:Math.max(0,Number($('price').value||0)),paid:Math.max(0,Number($('paid').value||0)),notes:$('notes').value.trim(),status:'active'};
+ if(!a.date||!a.time||!a.client||!a.service)return;
+ if(a.paid>a.price){if(!confirm('El importe pagado supera el precio del servicio. ¿Deseas guardar igualmente?'))return;}
+ const when=dateTime(a);if(when.getTime()<Date.now()-60000&&!confirm('La fecha y hora ya han pasado. ¿Guardar de todas formas?'))return;
+ const conflict=active().find(x=>x.id!==id&&x.date===a.date&&x.time===a.time);
+ if(conflict&&!confirm(`Ya existe una cita a esa hora (${conflict.client}). ¿Guardar igualmente?`))return;
+ const index=appointments.findIndex(x=>x.id===id);if(index>=0)appointments[index]=a;else appointments.push(a);
+ save();selectedDate=a.date;viewDate=new Date(a.date+'T12:00:00');$('modal').classList.remove('show');render();toast(index>=0?'Cita actualizada.':'Cita guardada correctamente.');
+});
+$('prevMonth').addEventListener('click',()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()});
+$('nextMonth').addEventListener('click',()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()});
+$('search').addEventListener('input',renderSearch);
+$('notifyBtn').addEventListener('click',async()=>{
+ if(!('Notification'in window)){toast('Este navegador no admite notificaciones del sistema.');return}
+ if(!window.isSecureContext && location.protocol!=='file:'){toast('Las notificaciones requieren una conexión segura HTTPS.');return}
+ try{const p=await Notification.requestPermission();toast(p==='granted'?'Notificaciones activadas. Mantén Amanda Studio abierto para los avisos.':'Permiso de notificaciones no concedido.')}catch(e){toast('No se pudo activar el permiso.')}
+});
+function renderClients(){
+ const q=($('clientSearch')?.value||'').trim().toLowerCase();
+ const map=new Map();
+ appointments.forEach(a=>{const key=(a.client||'').trim().toLowerCase();if(!key)return;if(!map.has(key))map.set(key,{name:a.client,phone:a.phone||'',items:[]});const c=map.get(key);if(a.phone)c.phone=a.phone;c.items.push(a)});
+ const clients=[...map.values()].filter(c=>!q||c.name.toLowerCase().includes(q)||c.phone.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ $('clientCount').textContent=map.size+(map.size===1?' cliente':' clientes');
+ $('clientDirectory').innerHTML=clients.length?clients.map((c,i)=>{const done=c.items.filter(a=>a.status!=='cancelled');const paid=done.reduce((n,a)=>n+Number(a.paid||0),0);const debt=done.reduce((n,a)=>n+Math.max(0,Number(a.price||0)-Number(a.paid||0)),0);return `<div class="client-row"><div class="avatar">${escapeHTML(c.name.trim().charAt(0).toUpperCase())}</div><div class="client-meta"><strong>${escapeHTML(c.name)}</strong><small>${escapeHTML(c.phone||'Sin teléfono')} · ${done.length} citas</small><small>Pagado: ${money(paid)} · Pendiente: <span class="debt">${money(debt)}</span></small></div><button class="mini" data-client="${i}">Ver ficha</button></div>`}).join(''):'<div class="empty">Todavía no hay clientes registrados. Se añadirán automáticamente al guardar una cita.</div>';
+ $('clientDirectory').querySelectorAll('[data-client]').forEach(b=>b.addEventListener('click',()=>showClient(clients[Number(b.dataset.client)])));
+}
+function showClient(c){
+ const items=c.items.slice().sort((a,b)=>dateTime(b)-dateTime(a));
+ $('clientModalTitle').textContent=c.name;
+ const total=items.filter(a=>a.status!=='cancelled').reduce((n,a)=>n+Number(a.price||0),0);
+ const paid=items.filter(a=>a.status!=='cancelled').reduce((n,a)=>n+Number(a.paid||0),0);
+ const debt=items.filter(a=>a.status!=='cancelled').reduce((n,a)=>n+Math.max(0,Number(a.price||0)-Number(a.paid||0)),0);
+ $('clientDetails').innerHTML=`<p><b>Teléfono:</b> ${escapeHTML(c.phone||'No registrado')}</p><div class="stats"><div class="stat"><small>Total facturado</small><strong>${money(total)}</strong></div><div class="stat"><small>Pagado</small><strong>${money(paid)}</strong></div><div class="stat"><small>Por cobrar</small><strong>${money(debt)}</strong></div></div><h3 style="font-size:14px">Historial de citas</h3>${items.length?items.map(a=>`<div class="appt"><div class="appt-time">${escapeHTML(a.time)}</div><div class="appt-info"><strong>${escapeHTML(a.service)}</strong><small>${fmtDate(a.date)} · ${a.status==='cancelled'?'Cancelada':'Activa'}</small><small>Precio ${money(a.price)} · Pagado ${money(a.paid)} · Debe ${money(Math.max(0,Number(a.price||0)-Number(a.paid||0)))}</small>${a.notes?`<small>Notas: ${escapeHTML(a.notes)}</small>`:''}</div></div>`).join(''):'<div class="empty">Sin historial todavía.</div>'}`;
+ $('clientModal').classList.add('show');
+}
+$('clientSearch').addEventListener('input',renderClients);
+$('closeClientModal').addEventListener('click',()=>$('clientModal').classList.remove('show'));
+$('clientModal').addEventListener('click',e=>{if(e.target===$('clientModal'))$('clientModal').classList.remove('show')});
+function exportPDF(){
+ const list=appointments.slice().sort((a,b)=>dateTime(a)-dateTime(b));
+ const activeList=list.filter(a=>a.status!=='cancelled');
+ const total=activeList.reduce((n,a)=>n+Number(a.price||0),0),paid=activeList.reduce((n,a)=>n+Number(a.paid||0),0),debt=activeList.reduce((n,a)=>n+Math.max(0,Number(a.price||0)-Number(a.paid||0)),0);
+ const rows=list.map(a=>`<tr><td>${escapeHTML(fmtDate(a.date))}</td><td>${escapeHTML(a.time)}</td><td>${escapeHTML(a.client)}</td><td>${escapeHTML(a.phone||'—')}</td><td>${escapeHTML(a.service)}</td><td>${money(a.price)}</td><td>${money(a.paid)}</td><td>${money(Math.max(0,Number(a.price||0)-Number(a.paid||0)))}</td><td>${a.status==='cancelled'?'Cancelada':'Activa'}</td></tr>`).join('');
+ const clients=new Map();list.forEach(a=>{const k=a.client.toLowerCase();if(!clients.has(k))clients.set(k,{name:a.client,phone:a.phone||'',count:0,paid:0,debt:0});const c=clients.get(k);c.count++;if(a.status!=='cancelled'){c.paid+=Number(a.paid||0);c.debt+=Math.max(0,Number(a.price||0)-Number(a.paid||0));}});
+ const clientRows=[...clients.values()].map(c=>`<tr><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.phone||'—')}</td><td>${c.count}</td><td>${money(c.paid)}</td><td>${money(c.debt)}</td></tr>`).join('');
+ const w=window.open('','_blank');if(!w){toast('El navegador bloqueó la ventana del informe. Permite ventanas emergentes e inténtalo otra vez.');return;}
+ w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe Amanda Studio</title><style>body{font-family:Arial,sans-serif;color:#493b40;margin:28px}h1{font-family:Georgia,serif;color:#a66f82;margin-bottom:4px}h2{font-size:17px;color:#a66f82;margin-top:28px}.muted{color:#88777d;font-size:11px}.summary{display:flex;gap:12px;margin:18px 0}.box{border:1px solid #ead5dd;background:#fff7fa;padding:12px;border-radius:9px;flex:1}.box b{display:block;font-size:18px;margin-top:6px}table{width:100%;border-collapse:collapse;font-size:10px;margin-top:10px}th{background:#f5dce5;color:#60434e;text-align:left}th,td{border:1px solid #eadde2;padding:7px;vertical-align:top}tr:nth-child(even){background:#fff9fb}.foot{margin-top:25px;font-size:10px;color:#88777d}@media print{body{margin:12mm}.no-print{display:none}table{page-break-inside:auto}tr{page-break-inside:avoid}}</style></head><body><h1>Amanda Studio</h1><div class="muted">Informe de gestión · Generado el ${new Date().toLocaleString('es-ES')}</div><div class="summary"><div class="box">Total facturado<b>${money(total)}</b></div><div class="box">Total cobrado<b>${money(paid)}</b></div><div class="box">Saldo pendiente<b>${money(debt)}</b></div><div class="box">Citas activas<b>${activeList.length}</b></div></div><h2>Registro de citas</h2><table><thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Teléfono</th><th>Servicio</th><th>Precio</th><th>Pagado</th><th>Pendiente</th><th>Estado</th></tr></thead><tbody>${rows||'<tr><td colspan="9">No hay citas registradas.</td></tr>'}</tbody></table><h2>Resumen de clientes</h2><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Citas</th><th>Pagado</th><th>Pendiente</th></tr></thead><tbody>${clientRows||'<tr><td colspan="5">No hay clientes.</td></tr>'}</tbody></table><p class="foot">Documento generado por Amanda Studio. Los importes reflejan los datos introducidos en el sistema; las citas canceladas no se incluyen en los totales financieros.</p><button class="no-print" onclick="window.print()">Imprimir / Guardar como PDF</button><script>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+ w.document.close();
+}
+$('pdfBtn').addEventListener('click',exportPDF);
+render();
+setInterval(()=>{renderAlerts();$('soonStat').textContent=active().filter(a=>dateTime(a)>new Date()&&dateTime(a)-new Date()<=48*3600000).length},60000);
+</script>
+</body>
+</html>
